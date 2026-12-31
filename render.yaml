@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: karuna-2027-qr-scanner
+    runtime: node
+    plan: starter
+    buildCommand: npm --prefix server install --omit=dev && npm --prefix client install && npm --prefix client run build
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: karuna-scanner-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEFAULT_ADMIN_USER
+        value: admin
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false
+      - key: DEFAULT_STAFF_USER
+        value: gate1
+      - key: DEFAULT_STAFF_PASSWORD
+        sync: false
+      - key: QR_SIGNING_SECRET
+        sync: false
+      - key: QR_SIGNATURE_MODE
+        value: disabled
+      - key: REQUIRE_QR_SIGNATURE
+        value: "false"
+
+databases:
+  - name: karuna-scanner-db
+    plan: free
+    databaseName: karuna_scanner
+    user: karuna_scanner_user
